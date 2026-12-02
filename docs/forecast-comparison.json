@@ -1,0 +1,126 @@
+{
+  "model": "WeatherNext 2 full 0.25 degree, model1",
+  "initialization_utc": "2024-10-07T00:00:00Z",
+  "seed": 17,
+  "member": 1,
+  "hardware": {
+    "device": "NVIDIA A40",
+    "cards_per_run": 1,
+    "physical_gpu_index": 7,
+    "scheduling": "Both backends measured sequentially on the same device."
+  },
+  "backends": {
+    "fast": "FastWN2 PyTorch fast mode, mixed FP16/FP32, TF32 allowed",
+    "jax": "WeatherNext v0.3.0 JAX, Bfloat16Cast on the normalized network, GPU tri-block-diagonal attention, unified memory"
+  },
+  "wall_clock": {
+    "units": "seconds",
+    "method": "End-to-end warm latency measured independently from the same initial state through each requested lead. All 31 global physical fields are returned to host memory. Excludes model setup, warm-up/compilation and NetCDF writing. Animation uses the median of three measurements at each horizon.",
+    "lead_hours": [
+      6,
+      12,
+      18,
+      24
+    ],
+    "samples": {
+      "fast": {
+        "6": [
+          1.2171866369899362,
+          1.08275988814421,
+          1.075792483985424
+        ],
+        "12": [
+          2.3309126580134034,
+          2.0441762539558113,
+          2.0486207290086895
+        ],
+        "18": [
+          3.0052046000491828,
+          3.0162021052092314,
+          3.023783248849213
+        ],
+        "24": [
+          3.97483809501864,
+          3.986290646949783,
+          3.993088569957763
+        ]
+      },
+      "jax": {
+        "6": [
+          7.277323700021952,
+          7.281093900091946,
+          7.291661558905616
+        ],
+        "12": [
+          14.659549145027995,
+          14.69076948100701,
+          14.775979107944295
+        ],
+        "18": [
+          22.0836267801933,
+          22.1064742510207,
+          22.23799275700003
+        ],
+        "24": [
+          29.505671366117895,
+          29.507168418960646,
+          29.54039539420046
+        ]
+      }
+    },
+    "medians": {
+      "fast": {
+        "6": 1.08275988814421,
+        "12": 2.0486207290086895,
+        "18": 3.0162021052092314,
+        "24": 3.986290646949783
+      },
+      "jax": {
+        "6": 7.281093900091946,
+        "12": 14.69076948100701,
+        "18": 22.1064742510207,
+        "24": 29.507168418960646
+      }
+    },
+    "speedup_24h": 7.402161817161738
+  },
+  "map": {
+    "region": "East Asia",
+    "bounds_degrees": {
+      "west": 98,
+      "east": 150,
+      "south": 19,
+      "north": 51
+    },
+    "projection": "Mercator",
+    "temperature": "2m_temperature, degrees Celsius",
+    "wind": "10m_u_component_of_wind (east), 10m_v_component_of_wind (north); arrows point downwind",
+    "analysis": "Second HRES input frame at initialization",
+    "map_frames": "Actual model outputs every 6 forecast hours, held between lead completions",
+    "difference": "FastWN2 minus JAX BF16 at +24 h. The left inset shows 2 m temperature differences on a linear -1 to +1 degree Celsius scale. The right inset shows 10 m wind speed differences, hypot(u_fast, v_fast) - hypot(u_jax, v_jax), on a linear -2 to +2 m/s scale. Values outside each scale use the endpoint colors.",
+    "coastline": "Natural Earth 1:50m, public domain; https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-coastline/"
+  },
+  "agreement_24h": {
+    "weighting": "cos(latitude) on the native 0.25 degree grid",
+    "temperature_mae_c": "mean(abs(T_fast - T_jax))",
+    "wind_vector_rmse_ms": "sqrt(mean((u_fast-u_jax)^2 + (v_fast-v_jax)^2))",
+    "values": {
+      "east_asia": {
+        "temperature_mae_c": 0.15884307873088324,
+        "temperature_rmse_c": 0.22367829693717828,
+        "wind_vector_rmse_ms": 0.6693841852639538,
+        "wind_speed_mae_ms": 0.24972003945335647,
+        "temperature_abs_p98_c": 0.6123046875,
+        "temperature_within_1c": 0.9970870145034814
+      },
+      "global": {
+        "temperature_mae_c": 0.16501976513962993,
+        "temperature_rmse_c": 0.2551280039583997,
+        "wind_vector_rmse_ms": 0.6755106898586108,
+        "wind_speed_mae_ms": 0.28264288424905865,
+        "temperature_abs_p98_c": 0.7323065185546866,
+        "temperature_within_1c": 0.9916203164483405
+      }
+    }
+  }
+}
